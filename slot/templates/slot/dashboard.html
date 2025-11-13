@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Parking Slot Dashboard</title>
+    <style>
+        body { font-family: Arial; text-align: center; margin: 40px; background: #f7f7f7; }
+        h1 { color: #333; }
+        .actions { margin-bottom: 20px; }
+        .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; max-width: 900px; margin: 0 auto; }
+        .slot { padding: 20px; border-radius: 10px; color: white; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .available { background-color: green; }
+        .occupied { background-color: red; }
+        .reserved { background-color: orange; }
+        a { color: white; text-decoration: none; font-weight: bold; }
+        .btn { background: #007bff; color: white; padding: 10px 15px; border-radius: 5px; text-decoration: none; }
+        .btn:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>🚗 Parking Slot Dashboard</h1>
+    <div class="actions">
+        <a href="{% url 'add_slot' %}" class="btn">➕ Add New Slot</a>
+    </div>
+
+    <div class="slot-grid">
+        {% for slot in slots %}
+            <div class="slot {{ slot.status }}">
+                <h3>Slot {{ slot.slot_number }}</h3>
+                <p>Status: {{ slot.status }}</p>
+                {% if slot.status == 'available' %}
+                    <a href="{% url 'book_slot' slot.id %}">Book</a>
+                {% else %}
+                    <a href="{% url 'release_slot' slot.id %}">Release</a>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p>No slots available yet. <a href="{% url 'add_slot' %}">Add one!</a></p>
+        {% endfor %}
+    </div>
+</body>
+</html>

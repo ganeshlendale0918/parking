@@ -1,0 +1,238 @@
+{% comment %} 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Map - Multiple Locations with Circles</title>
+
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      text-align: center;
+      margin: 0;
+      background: #f9f9f9;
+    }
+
+    h2 {
+      margin-top: 20px;
+      color: #333;
+    }
+
+    #map {
+      height: 90vh;
+      width: 90%;
+      margin: 20px auto;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <h2>📍 My Google Map (Multiple Locations with Circles)</h2>
+  <div id="map"></div>
+
+  <script>
+    function initMap() {
+      const locations = {{ locations_json|safe }}; // Array of location objects
+
+      const map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 5,
+        center: locations.length ? { lat: locations[0].lat, lng: locations[0].lng } : { lat: 0, lng: 0 },
+        mapTypeId: "terrain",
+      });
+
+      // Add markers and circles
+      locations.forEach((loc) => {
+        const position = { lat: loc.lat, lng: loc.lng };
+
+        // Add marker
+        new google.maps.Marker({
+          position: position,
+          map: map,
+          title: loc.name,
+        });
+
+        // Add circle (based on "population" or "radius" if provided)
+        new google.maps.Circle({
+          strokeColor: "#FF0000",
+          strokeOpacity: 0.8,
+          strokeWeight: 2,
+          fillColor: "#FF0000",
+          fillOpacity: 0.35,
+          map,
+          center: position,
+          radius: loc.radius ? loc.radius : Math.sqrt(loc.population || 500000) * 10,
+        });
+      });
+
+      // Adjust map bounds to show all markers
+      const bounds = new google.maps.LatLngBounds();
+      locations.forEach((loc) => bounds.extend({ lat: loc.lat, lng: loc.lng }));
+      map.fitBounds(bounds);
+    }
+  </script>
+
+  <!-- Google Maps API JS -->
+  <script async
+    src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&callback=initMap">
+  </script>
+</body>
+</html>
+
+
+{% comment %} <!DOCTYPE html>
+<html>
+  <head>
+    <title>Google Maps Circles Example</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      /* Always set the map height explicitly to define the size of the div element that contains the map */
+      #map {
+        height: 100%;
+      }
+
+      /* Optional: Makes the page fill the window */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="map"></div>
+
+    <script>
+      // City data with population and coordinates
+      const citymap = {
+        chicago: {
+          center: { lat: 41.878, lng: -87.629 },
+          population: 2714856,
+        },
+        newyork: {
+          center: { lat: 40.714, lng: -74.005 },
+          population: 8405837,
+        },
+        losangeles: {
+          center: { lat: 34.052, lng: -118.243 },
+          population: 3857799,
+        },
+        vancouver: {
+          center: { lat: 49.25, lng: -123.1 },
+          population: 603502,
+        },
+      };
+
+      // Initialize map function
+      function initMap() {
+        const map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 4,
+          center: { lat: 37.09, lng: -95.712 },
+          mapTypeId: "terrain",
+        });
+
+        // Draw circles for each city based on population
+        for (const city in citymap) {
+          new google.maps.Circle({
+            strokeColor: "#FF0000",
+            strokeOpacity: 0.8,
+            strokeWeight: 2,
+            fillColor: "#FF0000",
+            fillOpacity: 0.35,
+            map,
+            center: citymap[city].center,
+            radius: Math.sqrt(citymap[city].population) * 100,
+          });
+        }
+      }
+
+      // Make initMap globally accessible
+      window.initMap = initMap;
+    </script>
+
+    <!-- Load Google Maps API -->
+    <script
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg&callback=initMap&v=weekly"
+      defer
+    ></script>
+  </body>
+</html> {% endcomment %} 
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Map - Multiple Locations</title>
+
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      text-align: center;
+      margin: 0;
+      background: #f9f9f9;
+    }
+
+    h2 {
+      margin-top: 20px;
+      color: #333;
+    }
+
+    #map {
+      height: 90vh;
+      width: 90%;
+      margin: 20px auto;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <h2>📍 My Google Map (Multiple Locations)</h2>
+  <div id="map"></div>
+
+  <script>
+    function initMap() {
+      const locations = {{ locations_json|safe }}; // Array of {name, lat, lng}
+
+      const map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 5,
+        center: locations.length
+          ? { lat: locations[0].lat, lng: locations[0].lng }
+          : { lat: 0, lng: 0 },
+        mapTypeId: "roadmap",
+      });
+
+      // Add markers only (no circles)
+      const bounds = new google.maps.LatLngBounds();
+
+      locations.forEach((loc) => {
+        const position = { lat: loc.lat, lng: loc.lng };
+
+        new google.maps.Marker({
+          position: position,
+          map: map,
+          title: loc.name,
+        });
+
+        bounds.extend(position);
+      });
+
+      // Fit map to show all markers
+      map.fitBounds(bounds);
+    }
+  </script>
+
+  <!-- Google Maps API JS -->
+  <script
+    async
+    src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&callback=initMap">
+  </script>
+</body>
+</html> 

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Route from Current Location to Destination</title>
+  <style>
+    #map {
+      height: 100vh;
+      width: 100%;
+      border-radius: 12px;
+    }
+    #info {
+      display: none;
+      padding: 0.25rem;
+      margin: 1rem;
+      background: white;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="info">Directions will appear here.</div>
+
+  <script>
+    let map, directionsService, directionsRenderer;
+
+    // ✅ Destination from Django context
+    const destination = {
+      lat: {{ destination_lat|safe }},
+      lng: {{ destination_lng|safe }}
+    };
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 13,
+        center: destination,
+        mapId: "DEMO_MAP_ID",
+      });
+
+      directionsService = new google.maps.DirectionsService();
+      directionsRenderer = new google.maps.DirectionsRenderer({
+        map: map,
+        panel: document.getElementById("info"),
+        suppressMarkers: true,
+      });
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const userLocation = {
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            };
+
+            map.setCenter(userLocation);
+
+            // 🧭 User Advanced Marker
+            new google.maps.marker.AdvancedMarkerElement({
+              position: userLocation,
+              map: map,
+              title: "Your Location",
+              content: (() => {
+                const icon = document.createElement("img");
+                icon.src = "https://maps.google.com/mapfiles/kml/shapes/man.png";
+                icon.style.width = "32px";
+                icon.style.height = "32px";
+                return icon;
+              })(),
+            });
+
+            // 📍 Destination Advanced Marker
+            new google.maps.marker.AdvancedMarkerElement({
+              position: destination,
+              map: map,
+              title: "Destination",
+              content: (() => {
+                const icon = document.createElement("img");
+                icon.src = "https://maps.google.com/mapfiles/kml/shapes/info-i_maps.png";
+                icon.style.width = "32px";
+                icon.style.height = "32px";
+                return icon;
+              })(),
+            });
+
+            // 🚗 Route request
+            const request = {
+              origin: userLocation,
+              destination: destination,
+              travelMode: google.maps.TravelMode.DRIVING,
+            };
+
+            directionsService.route(request, (response, status) => {
+              if (status === "OK") {
+                directionsRenderer.setDirections(response);
+              } else {
+                alert("Directions request failed due to " + status);
+              }
+            });
+          },
+          (error) => {
+            console.error("Geolocation error:", error);
+            alert("Geolocation not available or denied.");
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
+      } else {
+        alert("Geolocation not supported by this browser.");
+      }
+    }
+
+    window.initMap = initMap;
+  </script>
+
+  <!-- ✅ Async + defer + advancedMarkers library -->
+  <script
+    src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&libraries=places,marker&callback=initMap"
+    async
+    defer
+  ></script>
+</body>
+</html>

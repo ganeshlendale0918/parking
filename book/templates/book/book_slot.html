@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Parking Slot</title>
+</head>
+<body>
+    <h1>Book a Parking Slot</h1>
+
+    {% if messages %}
+        {% for msg in messages %}
+            <p style="color:{% if msg.tags == 'error' %}red{% else %}green{% endif %};">
+                {{ msg }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Book Slot</button>
+    </form>
+
+    <a href="{% url 'book_dashboard' %}">Back to Dashboard</a>
+</body>
+</html>

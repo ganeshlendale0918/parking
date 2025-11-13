@@ -1,0 +1,234 @@
+{% comment %} <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Slot Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <meta http-equiv="refresh" content="10"> <!-- auto refresh every 10s -->
+</head>
+<body class="bg-light p-5">
+    <div class="container">
+        <h2 class="text-center mb-4">📅 Slot Dashboard ({{ today }} - {{ next_week }})</h2>
+        <div class="text-center mb-3">
+            <a href="{% url 'slot_form' %}" class="btn btn-primary">+ Add New Slot</a>
+        </div>
+
+        {% if slots %}
+        <table class="table table-bordered table-striped shadow-sm">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Date</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Duration</th>
+                </tr>
+            </thead>
+            <tbody class="text-center">
+                {% for slot in slots %}
+                <tr>
+                    <td>{{ slot.date }}</td>
+                    <td>{{ slot.start_time }}</td>
+                    <td>{{ slot.end_time }}</td>
+                    <td>{{ slot.duration }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-warning text-center">No slots scheduled for the next 7 days.</div>
+        {% endif %}
+    </div>
+</body>
+</html> {% endcomment %}
+
+
+
+
+{% comment %} 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Slot Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    .date-btn { min-width: 110px; }
+    #slotTable { transition: opacity 0.2s ease-in-out; }
+  </style>
+</head>
+<body class="bg-light p-5">
+
+  <div class="container">
+    <h2 class="text-center mb-4">📅 Slot Dashboard</h2>
+
+    <!-- Date Buttons -->
+    <div class="d-flex justify-content-center mb-4 flex-wrap">
+      {% for day in days %}
+      <button class="btn btn-outline-primary m-1 date-btn" onclick="fetchSlots('{{ day }}')">
+        {{ day }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="text-center mb-3">
+      <a href="{% url 'slot_form' %}" class="btn btn-success">+ Add Slot</a>
+      <button class="btn btn-secondary" onclick="fetchSlots()">Show All (7 Days)</button>
+    </div>
+
+    <h5 id="currentView" class="text-center text-muted mb-3">Showing slots for next 7 days</h5>
+
+    <table class="table table-bordered table-striped text-center shadow-sm" id="slotTable">
+      <thead class="table-dark">
+        <tr>
+          <th>Date</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Duration</th>
+        </tr>
+      </thead>
+      <tbody id="slotBody">
+        <tr><td colspan="4">Loading slots...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function fetchSlots(date = null) {
+      let url = "{% url 'get_slots' %}";
+      if (date) url += `?date=${date}`;
+      
+      document.querySelector("#slotBody").innerHTML = 
+        `<tr><td colspan="4">Loading...</td></tr>`;
+      
+      const response = await fetch(url);
+      const data = await response.json();
+
+      const tbody = document.querySelector("#slotBody");
+      tbody.innerHTML = '';
+
+      if (data.slots.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">No slots scheduled.</td></tr>`;
+      } else {
+        data.slots.forEach(slot => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${slot.date}</td>
+              <td>${slot.start_time}</td>
+              <td>${slot.end_time}</td>
+              <td>${slot.duration}</td>
+            </tr>`;
+        });
+      }
+
+      document.querySelector("#currentView").textContent = 
+        date ? `Showing slots for: ${date}` : 'Showing slots for next 7 days';
+    }
+
+    // Auto-refresh every 10s to fetch latest data
+    setInterval(() => fetchSlots(), 10000);
+
+    // Load initially
+    window.onload = () => fetchSlots();
+  </script>
+
+</body>
+</html> {% endcomment %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Slot Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    .date-btn { min-width: 110px; }
+    .slot-section { margin-bottom: 30px; }
+  </style>
+</head>
+<body class="bg-light p-5">
+
+<div class="container">
+  <h2 class="text-center mb-4">📅 Slot Dashboard</h2>
+
+  <!-- Date Buttons -->
+  <div class="d-flex justify-content-center mb-4 flex-wrap">
+    {% for day in days %}
+      <button class="btn btn-outline-primary m-1 date-btn" onclick="fetchSlots('{{ day }}')">
+        {{ day }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <div class="text-center mb-3">
+    <a href="{% url 'slot_form' %}" class="btn btn-success">+ Add Slot</a>
+    <button class="btn btn-secondary" onclick="fetchSlots()">Show All (7 Days)</button>
+  </div>
+
+  <h5 id="currentView" class="text-center text-muted mb-3">Showing slots for next 7 days</h5>
+
+  <div id="slotsContainer">
+    <p class="text-center">Loading slots...</p>
+  </div>
+</div>
+
+<script>
+async function fetchSlots(date = null) {
+  let url = "{% url 'get_slots' %}";
+  if (date) url += `?date=${date}`;
+
+  const container = document.querySelector("#slotsContainer");
+  container.innerHTML = `<p class="text-center">Loading...</p>`;
+
+  const response = await fetch(url);
+  const data = await response.json();
+
+  container.innerHTML = '';
+  const grouped = data.grouped_slots;
+
+  if (Object.keys(grouped).length === 0) {
+    container.innerHTML = '<p class="text-center">No slots scheduled.</p>';
+    document.querySelector("#currentView").textContent = 
+      date ? `Showing slots for: ${date}` : 'Showing slots for next 7 days';
+    return;
+  }
+
+  for (const [slotDate, slots] of Object.entries(grouped)) {
+    const section = document.createElement('div');
+    section.classList.add('slot-section');
+
+    section.innerHTML = `
+      <h5 class="bg-primary text-white p-2 rounded">${slotDate}</h5>
+      <table class="table table-bordered table-striped text-center shadow-sm">
+        <thead class="table-dark">
+          <tr>
+            <th>Start Time</th>
+            <th>End Time</th>
+            <th>Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${slots.map(s => `<tr>
+            <td>${s.start_time}</td>
+            <td>${s.end_time}</td>
+            <td>${s.duration}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    `;
+    container.appendChild(section);
+  }
+
+  document.querySelector("#currentView").textContent = 
+    date ? `Showing slots for: ${date}` : 'Showing slots for next 7 days';
+}
+
+// Auto-refresh every 10s
+setInterval(() => fetchSlots(), 10000);
+
+// Load initially
+window.onload = () => fetchSlots();
+</script>
+
+</body>
+</html>

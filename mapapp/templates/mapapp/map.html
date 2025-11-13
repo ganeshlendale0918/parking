@@ -1,0 +1,316 @@
+{% comment %} <!DOCTYPE html>
+<html>
+<head>
+  <title>Live Route to {{ destination.name }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  
+  <!-- Leaflet Routing Machine -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css"
+  />
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+  <style>
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <h3 style="text-align:center;">Route to {{ destination.name }} (Satellite View + Live Route)</h3>
+  <div id="map"></div>
+
+  <script>
+    // Initialize map
+    var map = L.map('map').setView([{{ destination.lat }}, {{ destination.lng }}], 13);
+
+    // Satellite tile layer (Esri)
+    var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '© Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+    }).addTo(map);
+
+    // Destination marker
+    var destLat = {{ destination.lat }};
+    var destLng = {{ destination.lng }};
+    var destMarker = L.marker([destLat, destLng])
+      .addTo(map)
+      .bindPopup("Destination: {{ destination.name }}");
+
+    // Try to get user's location
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          var userLat = position.coords.latitude;
+          var userLng = position.coords.longitude;
+
+          console.log("User location:", userLat, userLng);
+
+          // Add user marker
+          var userMarker = L.marker([userLat, userLng])
+            .addTo(map)
+            .bindPopup("You are here!")
+            .openPopup();
+
+          // Fit map to both
+          var bounds = L.latLngBounds([
+            [userLat, userLng],
+            [destLat, destLng]
+          ]);
+          map.fitBounds(bounds);
+
+          // 🧭 Routing control (automatic driving route)
+          L.Routing.control({
+            waypoints: [
+              L.latLng(userLat, userLng),
+              L.latLng(destLat, destLng)
+            ],
+            routeWhileDragging: false,
+            showAlternatives: false,
+            lineOptions: {
+              styles: [{ color: 'cyan', weight: 4 }]
+            },
+            createMarker: function() { return null; },  // Hide default waypoint pins
+            router: L.Routing.osrmv1({
+              serviceUrl: 'https://router.project-osrm.org/route/v1'
+            }),
+            addWaypoints: false
+          }).addTo(map);
+        },
+        function(error) {
+          console.error("Geolocation error:", error);
+          switch(error.code) {
+            case error.PERMISSION_DENIED:
+              alert("Please allow location access to see your route.");
+              break;
+            case error.POSITION_UNAVAILABLE:
+              alert("Location unavailable.");
+              break;
+            case error.TIMEOUT:
+              alert("Location request timed out.");
+              break;
+            default:
+              alert("Unknown error.");
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    } else {
+      alert("Geolocation not supported by this browser.");
+    }
+  </script>
+</body>
+</html> {% endcomment %}
+
+
+
+
+
+
+
+
+
+{% comment %} 
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Route to {{ destination.name }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  
+  <!-- Leaflet Routing Machine -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css"
+  />
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+  <style>
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <h3 style="text-align:center;">Route to {{ destination.name }} (Normal Map + Live Route)</h3>
+  <div id="map"></div>
+
+  <script>
+    // Initialize map
+    var map = L.map('map').setView([{{ destination.lat }}, {{ destination.lng }}], 13);
+
+    // 🌍 Normal OpenStreetMap Layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Destination coordinates
+    var destLat = {{ destination.lat }};
+    var destLng = {{ destination.lng }};
+
+    // Destination marker
+    var destMarker = L.marker([destLat, destLng])
+      .addTo(map)
+      .bindPopup("Destination: {{ destination.name }}");
+
+    // Try to get user's current location
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          var userLat = position.coords.latitude;
+          var userLng = position.coords.longitude;
+
+          console.log("User location:", userLat, userLng);
+
+          // Add marker for user
+          var userMarker = L.marker([userLat, userLng])
+            .addTo(map)
+            .bindPopup("You are here!")
+            .openPopup();
+
+          // Fit map view to both markers
+          var bounds = L.latLngBounds([
+            [userLat, userLng],
+            [destLat, destLng]
+          ]);
+          map.fitBounds(bounds);
+
+          // 🧭 Add routing control (Driving route)
+          L.Routing.control({
+            waypoints: [
+              L.latLng(userLat, userLng),
+              L.latLng(destLat, destLng)
+            ],
+            routeWhileDragging: false,
+            showAlternatives: false,
+            lineOptions: {
+              styles: [{ color: 'blue', weight: 5 }]
+            },
+            createMarker: function() { return null; }, // hide default waypoints
+            router: L.Routing.osrmv1({
+              serviceUrl: 'https://router.project-osrm.org/route/v1'
+            }),
+            addWaypoints: false
+          }).addTo(map);
+        },
+        function(error) {
+          console.error("Geolocation error:", error);
+          switch(error.code) {
+            case error.PERMISSION_DENIED:
+              alert("Please allow location access to see your route.");
+              break;
+            case error.POSITION_UNAVAILABLE:
+              alert("Location unavailable.");
+              break;
+            case error.TIMEOUT:
+              alert("Location request timed out.");
+              break;
+            default:
+              alert("Unknown error.");
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    } else {
+      alert("Geolocation not supported by this browser.");
+    }
+  </script>
+</body>
+</html> {% endcomment %}
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Location to Destination</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+    <!-- Routing Machine CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css">
+
+    <style>
+        #map {
+            height: 100vh;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <!-- Routing Machine JS -->
+    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+    <script>
+        // Initialize map
+        var map = L.map('map').setView([0, 0], 13);
+
+        // Satellite (Esri Imagery) layer
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.esri.com/">Esri</a>'
+        }).addTo(map);
+
+        // Destination coordinates (replace with your target location)
+        const destination = [19.1383, 77.3210]; // Example: Nanded, India
+
+        // Get current location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    // Add marker for user's location
+                    const userMarker = L.marker([lat, lng]).addTo(map)
+                        .bindPopup("📍 You are here")
+                        .openPopup();
+
+                    // Zoom to user's location
+                    map.setView([lat, lng], 13);
+
+                    // Add routing from current location to destination
+                    L.Routing.control({
+                        waypoints: [
+                            L.latLng(lat, lng),
+                            L.latLng(destination[0], destination[1])
+                        ],
+                        routeWhileDragging: true
+                    }).addTo(map);
+                },
+                function(error) {
+                    alert("Error fetching location: " + error.message);
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    </script>
+</body>
+</html>

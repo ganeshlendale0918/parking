@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Machine Learning Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        header {
+            text-align: center;
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+        }
+        main {
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin: 0;
+        }
+        p {
+            line-height: 1.6;
+        }
+        .demo {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Machine Learning Basics</h1>
+        <p>A simple page to get started with ML concepts</p>
+    </header>
+    <main>
+        <section>
+            <h2>What is Machine Learning?</h2>
+            <p>Machine Learning (ML) is a subset of artificial intelligence that enables computers to learn and make predictions or decisions without being explicitly programmed for every task.</p>
+        </section>
+        <section>
+            <h2>Simple Demo: Random Prediction</h2>
+            <div class="demo">
+                <p>Click the button below for a random ML-like prediction!</p>
+                <button onclick="makePrediction()">Predict Something</button>
+                <p id="prediction"></p>
+            </div>
+        </section>
+        <section>
+            <h2>Next Steps</h2>
+            <ul>
+                <li>Learn Python and libraries like scikit-learn</li>
+                <li>Explore datasets on Kaggle</li>
+                <li>Build your first model</li>
+            </ul>
+        </section>
+    </main>
+    <script>
+        function makePrediction() {
+            const predictions = [
+                "The future looks bright!",
+                "Success is just around the corner.",
+                "Innovation awaits you.",
+                "Data is your superpower."
+            ];
+            const randomPred = predictions[Math.floor(Math.random() * predictions.length)];
+            document.getElementById('prediction').innerText = randomPred;
+        }
+    </script>
+</body>
+</html>

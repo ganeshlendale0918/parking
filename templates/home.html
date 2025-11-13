@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Parking System</title>
+</head>
+<body>
+    <h1>Welcome to Parking System</h1>
+
+{% comment %}     
+    <button onclick="location.href='{% url 'booking-home' %}'">Booking</button> {% endcomment %}
+
+{% comment %} Render to the booking page of the app "booking" {% endcomment %}
+    <button onclick="location.href='{% url 'slot_form' %}'">Booking System</button>
+{% comment %} Render to the Predict price page of the app "Predict" {% endcomment %}
+    <button onclick="location.href='{% url 'price_predict' %}'">Prediction</button>
+{% comment %} Render to the gemini based chatbot page of app"chatapp"{% endcomment %}
+    <button onclick="location.href='{% url 'chatbot_page' %}'">chatbot</button>
+
+    {% comment %} <button onclick="location.href='{% url 'slot-home' %}'">Slot</button> {% endcomment %}
+</body>
+</html>

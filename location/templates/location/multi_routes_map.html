@@ -1,0 +1,206 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiple Routes on Google Map</title>
+  <style>
+    body, html {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    h2 {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      background: #4285F4;
+      color: white;
+      padding: 10px;
+      margin: 0;
+    }
+    #map {
+      height: 90vh;
+      width: 100%;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🚗 Multiple Routes from Nanded</h2>
+  <div id="map"></div>
+
+  <script>
+    function initMap() {
+      const map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 6.5,
+        center: { lat: 19.15, lng: 77.31 }, // Center near Nanded
+      });
+
+      // Define routes (multiple paths)
+      const routes = [
+        {
+          origin: { lat: 19.1383, lng: 77.3210 }, // Nanded
+          destination: { lat: 18.4088, lng: 76.5604 }, // Latur
+          color: "#FF0000",
+          label: "Nanded → Latur"
+        },
+        {
+          origin: { lat: 19.1383, lng: 77.3210 }, // Nanded
+          destination: { lat: 19.0760, lng: 72.8777 }, // Mumbai
+          color: "#0000FF",
+          label: "Nanded → Mumbai"
+        },
+        {
+          origin: { lat: 19.1383, lng: 77.3210 }, // Nanded
+          destination: { lat: 19.2724, lng: 77.1420 }, // Wasmat
+          color: "#00AA00",
+          label: "Nanded → Wasmat"
+        },
+      ];
+
+      // Plot each route
+      routes.forEach((route) => {
+        const directionsService = new google.maps.DirectionsService();
+        const directionsRenderer = new google.maps.DirectionsRenderer({
+          suppressMarkers: false,
+          polylineOptions: {
+            strokeColor: route.color,
+            strokeWeight: 5,
+            strokeOpacity: 0.8,
+          },
+        });
+
+        directionsRenderer.setMap(map);
+
+        directionsService.route(
+          {
+            origin: route.origin,
+            destination: route.destination,
+            travelMode: google.maps.TravelMode.DRIVING,
+          },
+          (response, status) => {
+            if (status === "OK") {
+              directionsRenderer.setDirections(response);
+            } else {
+              console.error(`Route ${route.label} failed: ${status}`);
+            }
+          }
+        );
+      });
+    }
+
+    // Register the callback function
+    window.initMap = initMap;
+  </script>
+
+  <!-- Google Maps API Script (must load last) -->
+  <script async defer
+    src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&callback=initMap">
+  </script>
+</body>
+</html> 
+
+
+
+
+{% comment %} <!DOCTYPE html>
+<html>
+  <head>
+    <title>Multiple Routes on Google Map</title>
+    <style>
+      #map {
+        height: 100%;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      #floating-panel {
+        position: absolute;
+        top: 10px;
+        left: 25%;
+        z-index: 5;
+        background-color: #fff;
+        padding: 5px;
+        border: 1px solid #999;
+        text-align: center;
+        font-family: "Roboto", "sans-serif";
+        line-height: 30px;
+        padding-left: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="map"></div>
+
+    <script
+      src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&callback=initMap&v=weekly"
+      defer
+    ></script>
+
+    <script>
+      function initMap() {
+        const map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 6.5,
+          center: { lat: 19.15, lng: 77.31 }, // Center near Nanded
+        });
+
+        const routes = [
+          {
+            origin: { lat: 19.1383, lng: 77.3210 }, // Nanded
+            destination: { lat: 18.4088, lng: 76.5604 }, // Latur
+            color: "#FF0000",
+          },
+          {
+            origin: { lat: 19.1383, lng: 77.3210 }, // Nanded
+            destination: { lat: 19.0760, lng: 72.8777 }, // Mumbai
+            color: "#0000FF",
+          },
+          {
+            origin: { lat: 19.1383, lng: 77.3210 }, // Nanded
+            destination: { lat: 19.2724, lng: 77.1420 }, // Wasmat
+            color: "#00AA00",
+          },
+        ];
+
+        routes.forEach((route) => {
+          const directionsService = new google.maps.DirectionsService();
+          const directionsRenderer = new google.maps.DirectionsRenderer({
+            suppressMarkers: false,
+            polylineOptions: {
+              strokeColor: route.color,
+              strokeWeight: 5,
+              strokeOpacity: 0.8,
+            },
+          });
+
+          directionsRenderer.setMap(map);
+
+          directionsService.route(
+            {
+              origin: route.origin,
+              destination: route.destination,
+              travelMode: google.maps.TravelMode.DRIVING,
+            },
+            (response, status) => {
+              if (status === "OK") {
+                directionsRenderer.setDirections(response);
+              } else {
+                console.error("Directions request failed due to " + status);
+              }
+            }
+          );
+        });
+      }
+
+      window.initMap = initMap;
+    </script>
+  </body>
+</html> {% endcomment %}
